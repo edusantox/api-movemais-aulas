@@ -1,8 +1,6 @@
-//IMPORTAÇÕES
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 
-//CRIAÇÃO DA FUNÇÃO GENÉRICA (FÁBRICA) (TODAS AS ENTIDADES)
 export function validarDados(validador: z.ZodType) {
 
     return (req: Request, res: Response, next: NextFunction) => {

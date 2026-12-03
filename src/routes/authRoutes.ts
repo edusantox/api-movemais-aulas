@@ -1,4 +1,3 @@
-//IMPORTAÇÕES
 import { Router } from "express";
 import { PostgresUserRepository } from "../repositories/PostgresUserRepository.js";
 import { AuthController } from "../controllers/authController.js";

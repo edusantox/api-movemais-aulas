@@ -1,6 +1,5 @@
 import  { z } from "zod";
 
-//CRIAR AS REGRAS PARA CADASTRO (POST) E ATUALIZAÇÃO (PUT)
 export const criarLivroValidator = z.object ({
     title: z.string().min(3, "O título deve ter pelo menos 3 caracteres."),
     author: z.string().min(3, "O autor deve ter pelo menos 3 caracteres."),

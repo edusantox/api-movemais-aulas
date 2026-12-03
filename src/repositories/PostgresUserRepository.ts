@@ -1,8 +1,6 @@
-//IMPORTAÇÕES BANCO DE DADOS E O REPOSITÓRIO DE USUÁRIO
 import prisma from "../config/dbConnectPostgres.js"
 import type { CreateUserDTO, IUserRepository, UserData } from "./IUserRepository.js"
 
-//CRIAÇÃO DA CLASSE IMPLEMENTANDO O IUserRepository
 export class PostgresUserRepository implements IUserRepository{
 
     async findByEmail(email: string): Promise<UserData | null> {

@@ -1,19 +1,17 @@
-//IMPORTAÇÕES
 import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import type { IUserRepository } from "../repositories/IUserRepository.js";
 
-//CLASSE RESPONSÁVEL PELAS OPERAÇÕES DE AUTENTICAÇÃO/CADASTRO DE USUÁRIOS
 export class AuthController {
-    private userRepository: IUserRepository;//Referência privada do repositório de usuários
+    private userRepository: IUserRepository;
 
-    constructor(userRepository: IUserRepository){//Recebe o repositório via injeção de dependência
-        this.userRepository = userRepository;//Armazena o repositório na instância da classe
+    constructor(userRepository: IUserRepository){
+        this.userRepository = userRepository;
     }
 
     register = async (req: Request, res: Response): Promise<Response> => {
         try{
-            const { name, email, password } = req.body;//Extraindo esses dados do corpo da req.
+            const { name, email, password } = req.body;
 
             if(!name || !email || !password){
                 return res.status(400).json({
@@ -26,7 +24,7 @@ export class AuthController {
                 })
             }
 
-            const patternEmail = String(email).trim().toLowerCase();//Padroniza email sem espaços e em minúsculo
+            const patternEmail = String(email).trim().toLowerCase();
             const userAlreadyExists = await this.userRepository.findByEmail(patternEmail);
             
             if(userAlreadyExists){
@@ -38,7 +36,6 @@ export class AuthController {
             const saltRounds = 10;
             const passwordHash = await bcrypt.hash(password, saltRounds);
 
-            //SALVAR NO BANCO O USUÁRIO COM A SENHA JÁ CRIPTOGRAFADA (HASH)
             const createdUser = await this.userRepository.create({
                 name: String(name).trim(),
                 email: patternEmail,

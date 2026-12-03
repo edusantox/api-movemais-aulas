@@ -7,19 +7,15 @@ import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
-//MIDDLEWARE
 app.use(express.json());
 app.set("json spaces", 2);
 
-//ROTA DA DOCUMENTAÇÃO INTERATIVA (SWAGGER)
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-//ROTA BASE
 app.get("/", (req: Request, res: Response) => {
     res.status(200).send("BookStore - Smart Library");
 });
 
-//REGISTRAR AS ROTAS NA APLICAÇÃO
 app.use(livroRoutes);
 app.use(authRoutes);
 

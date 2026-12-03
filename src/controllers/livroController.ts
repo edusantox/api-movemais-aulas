@@ -10,7 +10,6 @@ class LivroController {
         this.livroRepository = livroRepository;
     }
 
-    //GET - LISTAR TODOS OS LIVROS DO BANCO
     async listar (req: Request, res: Response) {
             try{
             const listaLivros = await this.livroRepository.listar();
@@ -20,7 +19,6 @@ class LivroController {
         }
     }
 
-    //GET - BUSCAR UM LIVRO ESPECÍFICO PELO ID - REQ PARAMS
     async buscarPorId (req: Request<{ id: string }>, res: Response){
         try{
             const { id } = req.params;
@@ -37,30 +35,25 @@ class LivroController {
         }
     }
 
-    //GET - FILTRAR LIVROS POR CRITÉRIOS OPCIONAIS - REQ QUERY
     async buscarPorFiltro (req: Request, res: Response) {
         try{
-            //Extrair os possíveis filtros enviados após o "?" na URL
             const { editora, genero, autor, titulo,  } = req.query;
 
-            //Criar um objeto vazio para receber apenas os filtros preenchidos
             const filtro: Record<string, any> = {};
 
             if(editora) {
-                filtro.publisher = String(editora); //Busca exata
+                filtro.publisher = String(editora);
             }
 
             if(genero){
-                filtro.genre = String(genero); //Busca exata
+                filtro.genre = String(genero);
             }
 
             if(autor){
-                 //$regex: busca parcial (ex: "Machado", encontra "Machado de Assis...")
                 filtro.author = { $regex: String(autor), $options:"i"}
             }
 
             if(titulo){
-                 //$regex: busca parcial (ex: "Dom", encontra "Dom Casmurro")
                 filtro.title = { $regex: String(titulo), $options:"i"}
             }
 
@@ -73,7 +66,6 @@ class LivroController {
         }
     }
 
-    //POST - CADASTRAR UM NOVO LIVRO NO BANCO
     async cadastrar (req: Request<{},{},InterfaceLivro>, res:Response) {
             try{
             const novoLivro = await this.livroRepository.cadastrar(req.body);
@@ -87,7 +79,6 @@ class LivroController {
         }
     }
 
-    //PUT - ATUALIZAÇÃO COMPLETA
     async atualizar (req: Request<{id: string}, {}, InterfaceLivro>, res: Response) {
         try{
                 const { id } = req.params;
@@ -107,7 +98,6 @@ class LivroController {
         }
     }
 
-      //PATCH - ATUALIZAÇÃO PARCIAL
     async atualizarParcial (req: Request<{id: string}, {}, InterfaceLivro>, res: Response) {
             try{
                 const { id } = req.params;
@@ -128,7 +118,6 @@ class LivroController {
         }
     }
 
-     //DELETE - REMOVER LIVRO
     async deletar (req: Request<{ id: string }>, res: Response) {
             try{
             const { id } = req.params;
