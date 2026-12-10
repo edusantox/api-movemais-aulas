@@ -6,6 +6,7 @@ import { MongoLivroRepository } from "../repositories/MongoLivroRepository.js";
 import { PostgresLivroRepository } from "../repositories/PostgresLivroRepository.js";
 
 import { validarDados } from "../middlewares/dataValidator.js";
+import { authMiddleware } from "../middlewares/authMiddleware.js";
 
 import { criarLivroValidator, atualizarLivroValidator } from "../validators/livroValidator.js";
 
@@ -24,9 +25,9 @@ router.get("/livros/busca", (req, res) => livroController.buscarPorFiltro(req, r
 
 router.get("/livros/:id", (req, res) => livroController.buscarPorId(req, res));
 
-router.post("/livros", validarDados(criarLivroValidator), (req, res) => livroController.cadastrar(req, res));
-router.put("/livros/:id", validarDados(criarLivroValidator), (req, res) => livroController.atualizar(req as any, res));
-router.patch("/livros/:id", validarDados(atualizarLivroValidator), (req, res) => livroController.atualizarParcial(req as any, res));
-router.delete("/livros/:id", (req, res) => livroController.deletar(req, res));
+router.post("/livros", authMiddleware, validarDados(criarLivroValidator), (req, res) => livroController.cadastrar(req, res));
+router.put("/livros/:id", authMiddleware, validarDados(criarLivroValidator), (req, res) => livroController.atualizar(req as any, res));
+router.patch("/livros/:id", authMiddleware, validarDados(atualizarLivroValidator), (req, res) => livroController.atualizarParcial(req as any, res));
+router.delete("/livros/:id", authMiddleware, (req, res) => livroController.deletar(req as any, res));
 
 export default router;
