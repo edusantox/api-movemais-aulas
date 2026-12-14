@@ -2,6 +2,7 @@ import "dotenv/config";
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
+import { rlsStorage } from "../config/dbConnectPostgres.js";
 
 declare global{
     namespace Express {
@@ -57,7 +58,9 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 
         req.userId = decoded.sub;
 
-        next();
+        rlsStorage.run(decoded.sub, () => {
+            next();
+        })
 
     }catch (error){
         res.status(401).json({
