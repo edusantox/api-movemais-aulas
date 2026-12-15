@@ -1,6 +1,6 @@
 export class AppErrors extends Error{
     public readonly statusCode: number;
-    public readonly isOperacional:Boolean;
+    public readonly isOperacional: boolean;
 
     constructor(mensagem: string, statusCode = 400){
         super(mensagem);
