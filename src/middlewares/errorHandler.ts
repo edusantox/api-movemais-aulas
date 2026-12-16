@@ -73,6 +73,14 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
             return;
         }
 
+        if (prismaErr.code === "P2025") {
+            res.status(404).json({
+                mensagem: "Registro não encontrado no banco de dados."
+            } satisfies ErrorResponseBody);
+
+            return;
+        }
+
         if (prismaErr.code === "P2003") {
             res.status(400).json({
                 mensagem: "Operação inválida: referência a um registro inexistente."

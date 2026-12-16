@@ -10,22 +10,19 @@ import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
 
-//PROTEÇÃO DO CABEÇALHO HHTP NA CAMADA DE ENTRADA
 app.use(helmet());
 
-//CORS: LIBERAÇÃO CONTROLADA DE CONSUMO EXTREMO
 const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(",").map(origin) => origin.trim(): "*";
+    ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim())
+    : "*";
 
 app.use(
     cors({
-        origins: allowedOrigins,
+        origin: allowedOrigins,
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Author];
-
-            
+        allowedHeaders: ["Content-Type", "Authorization"],
     })
-)
+);
 
 app.use(express.json());
 app.set("json spaces", 2);
