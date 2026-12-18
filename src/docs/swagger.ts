@@ -1,10 +1,10 @@
 export const swaggerDocument = {
   openapi: "3.0.0",
   info: {
-    title: "API de Gerenciamento de Livros",
+    title: "MoveMais — API de Gerenciamento de Exercícios",
     version: "1.0.0",
     description:
-      "Documentação completa da API REST para cadastro, consulta, filtragem, atualização e remoção de livros.",
+      "Documentação completa da API REST para cadastro, consulta, filtragem, atualização e remoção de exercícios.",
   },
   servers: [
     {
@@ -14,51 +14,48 @@ export const swaggerDocument = {
   ],
   tags: [
     {
-      name: "Livros",
-      description: "Operações relacionadas ao catálogo de livros",
+      name: "Exercícios",
+      description: "Operações relacionadas ao catálogo de exercícios",
     },
   ],
   paths: {
-    "/livros": {
+    "/exercicios": {
       get: {
-        tags: ["Livros"],
-        summary: "Listar todos os livros",
-        description: "Retorna uma lista com todos os livros cadastrados no banco de dados.",
+        tags: ["Exercícios"],
+        summary: "Listar todos os exercícios",
+        description: "Retorna uma lista com todos os exercícios cadastrados no banco de dados.",
         responses: {
           "200": {
-            description: "Lista de livros retornada com sucesso.",
+            description: "Lista de exercícios retornada com sucesso.",
             content: {
               "application/json": {
                 schema: {
                   type: "array",
                   items: {
-                    $ref: "#/components/schemas/Livro",
+                    $ref: "#/components/schemas/Exercicio",
                   },
                 },
                 example: [
                   {
                     _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-                    title: "Dom Casmurro",
-                    author: "Machado de Assis",
-                    ano_pub: 1899,
-                    publisher: "Editora Garnier",
-                    genre: "Romance",
-                    pages: 256,
-                    cover: "https://exemplo.com/capas/dom-casmurro.jpg",
+                    nome: "Supino reto",
+                    descricao: "Exercício realizado em banco reto com barra.",
+                    grupoMuscular: "Peito",
+                    nivelDificuldade: "Intermediário",
                   },
                 ],
               },
             },
           },
           "500": {
-            description: "Erro interno no servidor ao buscar os livros.",
+            description: "Erro interno no servidor ao buscar os exercícios.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao buscar livro.",
+                  mensagem: "Erro ao buscar exercício.",
                 },
               },
             },
@@ -66,31 +63,28 @@ export const swaggerDocument = {
         },
       },
       post: {
-        tags: ["Livros"],
-        summary: "Cadastrar um novo livro",
-        description: "Valida os dados enviados e cadastra um novo livro no banco de dados.",
+        tags: ["Exercícios"],
+        summary: "Cadastrar um novo exercício",
+        description: "Valida os dados enviados e cadastra um novo exercício no banco de dados.",
         requestBody: {
           required: true,
           content: {
             "application/json": {
               schema: {
-                $ref: "#/components/schemas/CriarLivroRequest",
+                $ref: "#/components/schemas/CriarExercicioRequest",
               },
               example: {
-                title: "Dom Casmurro",
-                author: "Machado de Assis",
-                ano_pub: 1899,
-                publisher: "Editora Garnier",
-                genre: "Romance",
-                pages: 256,
-                cover: "https://exemplo.com/capas/dom-casmurro.jpg",
+                nome: "Supino reto",
+                descricao: "Exercício realizado em banco reto com barra.",
+                grupoMuscular: "Peito",
+                nivelDificuldade: "Intermediário",
               },
             },
           },
         },
         responses: {
           "201": {
-            description: "Livro cadastrado com sucesso.",
+            description: "Exercício cadastrado com sucesso.",
             content: {
               "application/json": {
                 schema: {
@@ -99,22 +93,19 @@ export const swaggerDocument = {
                     mensagem: {
                       type: "string",
                     },
-                    livro: {
-                      $ref: "#/components/schemas/Livro",
+                    exercicio: {
+                      $ref: "#/components/schemas/Exercicio",
                     },
                   },
                 },
                 example: {
-                  mensagem: "Livro cadastrado com sucesso!",
-                  livro: {
+                  mensagem: "Exercício cadastrado com sucesso!",
+                  exercicio: {
                     _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-                    title: "Dom Casmurro",
-                    author: "Machado de Assis",
-                    ano_pub: 1899,
-                    publisher: "Editora Garnier",
-                    genre: "Romance",
-                    pages: 256,
-                    cover: "https://exemplo.com/capas/dom-casmurro.jpg",
+                    nome: "Supino reto",
+                    descricao: "Exercício realizado em banco reto com barra.",
+                    grupoMuscular: "Peito",
+                    nivelDificuldade: "Intermediário",
                   },
                 },
               },
@@ -131,8 +122,8 @@ export const swaggerDocument = {
                   mensagem: "Erro de validação nos dados enviados.",
                   erros: [
                     {
-                      campo: "title",
-                      mensagem: "O título deve ter pelo menos 3 caracteres.",
+                      campo: "nome",
+                      mensagem: "O nome deve ter pelo menos 3 caracteres.",
                     },
                   ],
                 },
@@ -140,14 +131,14 @@ export const swaggerDocument = {
             },
           },
           "500": {
-            description: "Erro interno no servidor ao cadastrar o livro.",
+            description: "Erro interno no servidor ao cadastrar o exercício.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao cadastrar livro.",
+                  mensagem: "Erro ao cadastrar exercício.",
                 },
               },
             },
@@ -155,89 +146,86 @@ export const swaggerDocument = {
         },
       },
     },
-    "/livros/busca": {
+    "/exercicios/busca": {
       get: {
-        tags: ["Livros"],
-        summary: "Filtrar livros por critérios opcionais",
+        tags: ["Exercícios"],
+        summary: "Filtrar exercícios por critérios opcionais",
         description:
-          "Busca livros utilizando parâmetros de consulta (query params). Editora e gênero usam correspondência exata; autor e título usam busca parcial sem distinção entre maiúsculas e minúsculas.",
+          "Busca exercícios utilizando parâmetros de consulta (query params). Grupo muscular e nível de dificuldade usam correspondência exata. Nome e descrição usam busca parcial sem distinção entre maiúsculas e minúsculas.",
         parameters: [
           {
-            name: "editora",
+            name: "grupoMuscular",
             in: "query",
             required: false,
-            description: "Filtra pelo nome exato da editora (campo publisher).",
+            description: "Filtra pelo grupo muscular exato.",
             schema: {
               type: "string",
             },
-            example: "Editora Garnier",
+            example: "Peito",
           },
           {
-            name: "genero",
+            name: "nivelDificuldade",
             in: "query",
             required: false,
-            description: "Filtra pelo gênero literário exato (campo genre).",
+            description: "Filtra pelo nível de dificuldade exato.",
             schema: {
               type: "string",
             },
-            example: "Romance",
+            example: "Intermediário",
           },
           {
-            name: "autor",
+            name: "descricao",
             in: "query",
             required: false,
-            description: "Filtra por correspondência parcial (case-insensitive) do nome do autor.",
+            description: "Filtra por correspondência parcial (case-insensitive) da descrição do exercício.",
             schema: {
               type: "string",
             },
-            example: "Machado",
+            example: "banco reto",
           },
           {
-            name: "titulo",
+            name: "nome",
             in: "query",
             required: false,
-            description: "Filtra por correspondência parcial (case-insensitive) do título do livro.",
+            description: "Filtra por correspondência parcial (case-insensitive) do nome do exercício.",
             schema: {
               type: "string",
             },
-            example: "Dom",
+            example: "Supino",
           },
         ],
         responses: {
           "200": {
-            description: "Lista de livros filtrados retornada com sucesso.",
+            description: "Lista de exercícios filtrados retornada com sucesso.",
             content: {
               "application/json": {
                 schema: {
                   type: "array",
                   items: {
-                    $ref: "#/components/schemas/Livro",
+                    $ref: "#/components/schemas/Exercicio",
                   },
                 },
                 example: [
                   {
                     _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-                    title: "Dom Casmurro",
-                    author: "Machado de Assis",
-                    ano_pub: 1899,
-                    publisher: "Editora Garnier",
-                    genre: "Romance",
-                    pages: 256,
-                    cover: "https://exemplo.com/capas/dom-casmurro.jpg",
+                    nome: "Supino reto",
+                    descricao: "Exercício realizado em banco reto com barra.",
+                    grupoMuscular: "Peito",
+                    nivelDificuldade: "Intermediário",
                   },
                 ],
               },
             },
           },
           "500": {
-            description: "Erro interno no servidor ao filtrar os livros.",
+            description: "Erro interno no servidor ao filtrar os exercícios.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao filtrar livros.",
+                  mensagem: "Erro ao filtrar exercícios.",
                 },
               },
             },
@@ -245,59 +233,56 @@ export const swaggerDocument = {
         },
       },
     },
-    "/livros/{id}": {
+    "/exercicios/{id}": {
       get: {
-        tags: ["Livros"],
-        summary: "Buscar livro por ID",
-        description: "Retorna os detalhes de um livro específico a partir do seu identificador.",
+        tags: ["Exercícios"],
+        summary: "Buscar exercício por ID",
+        description: "Retorna os detalhes de um exercício específico a partir do seu identificador.",
         parameters: [
           {
-            $ref: "#/components/parameters/LivroIdParam",
+            $ref: "#/components/parameters/ExercicioIdParam",
           },
         ],
         responses: {
           "200": {
-            description: "Livro encontrado com sucesso.",
+            description: "Exercício encontrado com sucesso.",
             content: {
               "application/json": {
                 schema: {
-                  $ref: "#/components/schemas/Livro",
+                  $ref: "#/components/schemas/Exercicio",
                 },
                 example: {
                   _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-                  title: "Dom Casmurro",
-                  author: "Machado de Assis",
-                  ano_pub: 1899,
-                  publisher: "Editora Garnier",
-                  genre: "Romance",
-                  pages: 256,
-                  cover: "https://exemplo.com/capas/dom-casmurro.jpg",
+                  nome: "Supino reto",
+                  descricao: "Exercício realizado em banco reto com barra.",
+                  grupoMuscular: "Peito",
+                  nivelDificuldade: "Intermediário",
                 },
               },
             },
           },
           "404": {
-            description: "Livro não encontrado para o ID informado.",
+            description: "Exercício não encontrado para o ID informado.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Livro não encontrado.",
+                  mensagem: "Exercício não encontrado.",
                 },
               },
             },
           },
           "500": {
-            description: "Erro interno no servidor ao buscar o livro por ID.",
+            description: "Erro interno no servidor ao buscar o exercício por ID.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao buscar livro por ID.",
+                  mensagem: "Erro ao buscar exercício por ID.",
                 },
               },
             },
@@ -305,13 +290,13 @@ export const swaggerDocument = {
         },
       },
       put: {
-        tags: ["Livros"],
-        summary: "Atualizar completamente um livro",
+        tags: ["Exercícios"],
+        summary: "Atualizar completamente um exercício",
         description:
-          "Substitui todos os dados de um livro existente pelo ID. Exige todos os campos obrigatórios definidos no schema de criação.",
+          "Substitui todos os dados de um exercício existente pelo ID. Exige todos os campos obrigatórios definidos no schema de criação.",
         parameters: [
           {
-            $ref: "#/components/parameters/LivroIdParam",
+            $ref: "#/components/parameters/ExercicioIdParam",
           },
         ],
         requestBody: {
@@ -319,23 +304,20 @@ export const swaggerDocument = {
           content: {
             "application/json": {
               schema: {
-                $ref: "#/components/schemas/CriarLivroRequest",
+                $ref: "#/components/schemas/CriarExercicioRequest",
               },
               example: {
-                title: "Memórias Póstumas de Brás Cubas",
-                author: "Machado de Assis",
-                ano_pub: 1881,
-                publisher: "Tipografia Nacional",
-                genre: "Romance",
-                pages: 320,
-                cover: "https://exemplo.com/capas/memorias-postumas.jpg",
+                nome: "Supino inclinado",
+                descricao: "Exercício realizado em banco inclinado com barra.",
+                grupoMuscular: "Peito",
+                nivelDificuldade: "Intermediário",
               },
             },
           },
         },
         responses: {
           "200": {
-            description: "Livro atualizado com sucesso.",
+            description: "Exercício atualizado com sucesso.",
             content: {
               "application/json": {
                 schema: {
@@ -344,22 +326,19 @@ export const swaggerDocument = {
                     mensagem: {
                       type: "string",
                     },
-                    livro: {
-                      $ref: "#/components/schemas/Livro",
+                    exercicio: {
+                      $ref: "#/components/schemas/Exercicio",
                     },
                   },
                 },
                 example: {
-                  mensagem: "Livro atualizado com sucesso!",
-                  livro: {
+                  mensagem: "Exercício atualizado com sucesso!",
+                  exercicio: {
                     _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-                    title: "Memórias Póstumas de Brás Cubas",
-                    author: "Machado de Assis",
-                    ano_pub: 1881,
-                    publisher: "Tipografia Nacional",
-                    genre: "Romance",
-                    pages: 320,
-                    cover: "https://exemplo.com/capas/memorias-postumas.jpg",
+                    nome: "Supino inclinado",
+                    descricao: "Exercício realizado em banco inclinado com barra.",
+                    grupoMuscular: "Peito",
+                    nivelDificuldade: "Intermediário",
                   },
                 },
               },
@@ -376,8 +355,8 @@ export const swaggerDocument = {
                   mensagem: "Erro de validação nos dados enviados.",
                   erros: [
                     {
-                      campo: "pages",
-                      mensagem: "O livro deve ter pelo menos 1 página.",
+                      campo: "grupoMuscular",
+                      mensagem: "O grupo muscular deve ter pelo menos 2 caracteres.",
                     },
                   ],
                 },
@@ -385,27 +364,27 @@ export const swaggerDocument = {
             },
           },
           "404": {
-            description: "Livro não encontrado para o ID informado.",
+            description: "Exercício não encontrado para o ID informado.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Livro não encontrado!",
+                  mensagem: "Exercício não encontrado!",
                 },
               },
             },
           },
           "500": {
-            description: "Erro interno no servidor ao atualizar o livro.",
+            description: "Erro interno no servidor ao atualizar o exercício.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao atualizar livro.",
+                  mensagem: "Erro ao atualizar exercício.",
                 },
               },
             },
@@ -413,13 +392,13 @@ export const swaggerDocument = {
         },
       },
       patch: {
-        tags: ["Livros"],
-        summary: "Atualizar parcialmente um livro",
+        tags: ["Exercícios"],
+        summary: "Atualizar parcialmente um exercício",
         description:
-          "Atualiza apenas os campos informados no corpo da requisição de um livro existente.",
+          "Atualiza apenas os campos informados no corpo da requisição de um exercício existente.",
         parameters: [
           {
-            $ref: "#/components/parameters/LivroIdParam",
+            $ref: "#/components/parameters/ExercicioIdParam",
           },
         ],
         requestBody: {
@@ -427,18 +406,17 @@ export const swaggerDocument = {
           content: {
             "application/json": {
               schema: {
-                $ref: "#/components/schemas/AtualizarLivroRequest",
+                $ref: "#/components/schemas/AtualizarExercicioRequest",
               },
               example: {
-                publisher: "Companhia das Letras",
-                pages: 280,
+                grupoMuscular: "Peito",
               },
             },
           },
         },
         responses: {
           "200": {
-            description: "Livro atualizado parcialmente com sucesso.",
+            description: "Exercício atualizado parcialmente com sucesso.",
             content: {
               "application/json": {
                 schema: {
@@ -447,22 +425,19 @@ export const swaggerDocument = {
                     mensagem: {
                       type: "string",
                     },
-                    livro: {
-                      $ref: "#/components/schemas/Livro",
+                    exercicio: {
+                      $ref: "#/components/schemas/Exercicio",
                     },
                   },
                 },
                 example: {
-                  mensagem: "Livro atualizado parcialmente com sucesso!",
-                  livro: {
+                  mensagem: "Exercício atualizado parcialmente com sucesso!",
+                  exercicio: {
                     _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-                    title: "Dom Casmurro",
-                    author: "Machado de Assis",
-                    ano_pub: 1899,
-                    publisher: "Companhia das Letras",
-                    genre: "Romance",
-                    pages: 280,
-                    cover: "https://exemplo.com/capas/dom-casmurro.jpg",
+                    nome: "Supino reto",
+                    descricao: "Exercício realizado em banco reto com barra.",
+                    grupoMuscular: "Peito",
+                    nivelDificuldade: "Intermediário",
                   },
                 },
               },
@@ -479,8 +454,8 @@ export const swaggerDocument = {
                   mensagem: "Erro de validação nos dados enviados.",
                   erros: [
                     {
-                      campo: "cover",
-                      mensagem: "A capa deve ser uma URL válida.",
+                      campo: "nivelDificuldade",
+                      mensagem: "O nível de dificuldade deve ter pelo menos 3 caracteres.",
                     },
                   ],
                 },
@@ -488,27 +463,27 @@ export const swaggerDocument = {
             },
           },
           "404": {
-            description: "Livro não encontrado para o ID informado.",
+            description: "Exercício não encontrado para o ID informado.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Livro não encontrado!",
+                  mensagem: "Exercício não encontrado!",
                 },
               },
             },
           },
           "500": {
-            description: "Erro interno no servidor ao atualizar parcialmente o livro.",
+            description: "Erro interno no servidor ao atualizar parcialmente o exercício.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao atualizar parcialmente o livro.",
+                  mensagem: "Erro ao atualizar parcialmente o exercício.",
                 },
               },
             },
@@ -516,17 +491,17 @@ export const swaggerDocument = {
         },
       },
       delete: {
-        tags: ["Livros"],
-        summary: "Remover um livro",
-        description: "Remove permanentemente um livro do banco de dados a partir do seu ID.",
+        tags: ["Exercícios"],
+        summary: "Remover um exercício",
+        description: "Remove permanentemente um exercício do banco de dados a partir do seu ID.",
         parameters: [
           {
-            $ref: "#/components/parameters/LivroIdParam",
+            $ref: "#/components/parameters/ExercicioIdParam",
           },
         ],
         responses: {
           "200": {
-            description: "Livro removido com sucesso.",
+            description: "Exercício removido com sucesso.",
             content: {
               "application/json": {
                 schema: {
@@ -538,33 +513,33 @@ export const swaggerDocument = {
                   },
                 },
                 example: {
-                  mensagem: "Livro removido com sucesso!",
+                  mensagem: "Exercício removido com sucesso!",
                 },
               },
             },
           },
           "404": {
-            description: "Livro não encontrado para o ID informado.",
+            description: "Exercício não encontrado para o ID informado.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Livro não encontrado!",
+                  mensagem: "Exercício não encontrado!",
                 },
               },
             },
           },
           "500": {
-            description: "Erro interno no servidor ao remover o livro.",
+            description: "Erro interno no servidor ao remover o exercício.",
             content: {
               "application/json": {
                 schema: {
                   $ref: "#/components/schemas/MensagemErro",
                 },
                 example: {
-                  mensagem: "Erro ao remover livro.",
+                  mensagem: "Erro ao remover exercício.",
                 },
               },
             },
@@ -575,11 +550,11 @@ export const swaggerDocument = {
   },
   components: {
     parameters: {
-      LivroIdParam: {
+      ExercicioIdParam: {
         name: "id",
         in: "path",
         required: true,
-        description: "Identificador único do livro (ObjectId do MongoDB).",
+        description: "Identificador do exercício (ObjectId no MongoDB ou UUID no PostgreSQL).",
         schema: {
           type: "string",
         },
@@ -587,156 +562,101 @@ export const swaggerDocument = {
       },
     },
     schemas: {
-      Livro: {
+      Exercicio: {
         type: "object",
         properties: {
+          id: {
+            type: "string",
+            description: "Identificador retornado pelo PostgreSQL.",
+          },
           _id: {
             type: "string",
-            description: "Identificador único gerado pelo MongoDB.",
+            description: "Identificador retornado pelo MongoDB.",
             example: "65f1a2b3c4d5e6f7a8b9c0d1",
           },
-          title: {
+          nome: {
             type: "string",
             minLength: 3,
-            description: "Título do livro.",
-            example: "Dom Casmurro",
+            description: "Nome do exercício.",
+            example: "Supino reto",
           },
-          author: {
+          descricao: {
             type: "string",
             minLength: 3,
-            description: "Nome do autor do livro.",
-            example: "Machado de Assis",
+            description: "Descrição do exercício.",
+            example: "Exercício realizado em banco reto com barra.",
           },
-          ano_pub: {
-            type: "integer",
-            maximum: new Date().getFullYear(),
-            description: "Ano de publicação do livro.",
-            example: 1899,
-          },
-          publisher: {
+          grupoMuscular: {
             type: "string",
             minLength: 2,
-            description: "Nome da editora.",
-            example: "Editora Garnier",
+            description: "Grupo muscular trabalhado.",
+            example: "Peito",
           },
-          genre: {
+          nivelDificuldade: {
             type: "string",
             minLength: 3,
-            description: "Gênero literário do livro.",
-            example: "Romance",
-          },
-          pages: {
-            type: "integer",
-            minimum: 1,
-            description: "Quantidade total de páginas.",
-            example: 256,
-          },
-          cover: {
-            type: "string",
-            format: "uri",
-            nullable: true,
-            description: "URL válida da imagem de capa do livro (opcional).",
-            example: "https://exemplo.com/capas/dom-casmurro.jpg",
+            description: "Nível de dificuldade do exercício.",
+            example: "Intermediário",
           },
         },
-        required: ["_id", "title", "author", "ano_pub", "publisher", "genre", "pages"],
+        required: ["nome", "descricao", "grupoMuscular", "nivelDificuldade"],
       },
-      CriarLivroRequest: {
+      CriarExercicioRequest: {
         type: "object",
-        required: ["title", "author", "ano_pub", "publisher", "genre", "pages"],
+        required: ["nome", "descricao", "grupoMuscular", "nivelDificuldade"],
         properties: {
-          title: {
+          nome: {
             type: "string",
             minLength: 3,
-            description: "Título do livro (mínimo de 3 caracteres).",
-            example: "Dom Casmurro",
+            description: "Nome do exercício (mínimo de 3 caracteres).",
+            example: "Supino reto",
           },
-          author: {
+          descricao: {
             type: "string",
             minLength: 3,
-            description: "Nome do autor (mínimo de 3 caracteres).",
-            example: "Machado de Assis",
+            description: "Descrição do exercício (mínimo de 3 caracteres).",
+            example: "Exercício realizado em banco reto com barra.",
           },
-          ano_pub: {
-            type: "integer",
-            maximum: new Date().getFullYear(),
-            description: "Ano de publicação (número inteiro, no máximo o ano atual).",
-            example: 1899,
-          },
-          publisher: {
+          grupoMuscular: {
             type: "string",
             minLength: 2,
-            description: "Nome da editora (mínimo de 2 caracteres).",
-            example: "Editora Garnier",
+            description: "Grupo muscular (mínimo de 2 caracteres).",
+            example: "Peito",
           },
-          genre: {
+          nivelDificuldade: {
             type: "string",
             minLength: 3,
-            description: "Gênero literário (mínimo de 3 caracteres).",
-            example: "Romance",
-          },
-          pages: {
-            type: "integer",
-            minimum: 1,
-            description: "Número de páginas (inteiro positivo, mínimo 1).",
-            example: 256,
-          },
-          cover: {
-            type: "string",
-            format: "uri",
-            nullable: true,
-            description:
-              "URL válida da capa do livro. Aceita string vazia (convertida para undefined) ou pode ser omitido.",
-            example: "https://exemplo.com/capas/dom-casmurro.jpg",
+            description: "Nível de dificuldade (mínimo de 3 caracteres).",
+            example: "Intermediário",
           },
         },
       },
-      AtualizarLivroRequest: {
+      AtualizarExercicioRequest: {
         type: "object",
         properties: {
-          title: {
+          nome: {
             type: "string",
             minLength: 3,
-            description: "Título do livro (mínimo de 3 caracteres).",
-            example: "Dom Casmurro",
+            description: "Nome do exercício (mínimo de 3 caracteres).",
+            example: "Supino reto",
           },
-          author: {
+          descricao: {
             type: "string",
             minLength: 3,
-            description: "Nome do autor (mínimo de 3 caracteres).",
-            example: "Machado de Assis",
+            description: "Descrição do exercício (mínimo de 3 caracteres).",
+            example: "Exercício realizado em banco reto com barra.",
           },
-          ano_pub: {
-            type: "integer",
-            maximum: new Date().getFullYear(),
-            description: "Ano de publicação (número inteiro, no máximo o ano atual).",
-            example: 1899,
-          },
-          publisher: {
+          grupoMuscular: {
             type: "string",
             minLength: 2,
-            description: "Nome da editora (mínimo de 2 caracteres).",
-            example: "Companhia das Letras",
+            description: "Grupo muscular (mínimo de 2 caracteres).",
+            example: "Peito",
           },
-          genre: {
+          nivelDificuldade: {
             type: "string",
             minLength: 3,
-            description: "Gênero literário (mínimo de 3 caracteres).",
-            example: "Romance",
-          },
-          pages: {
-            type: "integer",
-            minimum: 1,
-            description: "Número de páginas (inteiro positivo, mínimo 1).",
-            example: 280,
-          },
-          cover: {
-            type: "string",
-            format: "uri",
-            nullable: true,
-            description:
-              "URL válida da capa do livro. Aceita string vazia (convertida para undefined) ou pode ser omitido.",
-            example: "https://exemplo.com/capas/dom-casmurro.jpg",
+            description: "Nível de dificuldade (mínimo de 3 caracteres).",
+            example: "Intermediário",
           },
         },
       },
@@ -754,11 +674,11 @@ export const swaggerDocument = {
               properties: {
                 campo: {
                   type: "string",
-                  example: "title",
+                  example: "nome",
                 },
                 mensagem: {
                   type: "string",
-                  example: "O título deve ter pelo menos 3 caracteres.",
+                  example: "O nome deve ter pelo menos 3 caracteres.",
                 },
               },
             },
@@ -770,7 +690,7 @@ export const swaggerDocument = {
         properties: {
           mensagem: {
             type: "string",
-            example: "Livro não encontrado.",
+            example: "Exercício não encontrado.",
           },
         },
       },

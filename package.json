@@ -1,14 +1,13 @@
 {
-  "name": "api-library-e10",
+  "name": "api-movemais-aulas",
   "version": "1.0.0",
-  "description": "Projeto da Turma 105116",
+  "description": "MoveMais - Projeto da Turma 105116",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch server.ts",
-    "build": "prisma generate --config prisma7.config.ts && tsc",
-    "db:deploy": "prisma migrate deploy --config prisma7.config.ts",
-    "start": "node dist/server.js"
+    "dev": "tsx watch src/server.ts",
+    "build": "npx prisma generate && tsc",
+    "start": "npx prisma migrate deploy && node dist/server.js"
   },
   "repository": {
     "type": "git",

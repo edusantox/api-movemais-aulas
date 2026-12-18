@@ -1,7 +1,7 @@
 import "dotenv/config";
-import app from "./src/app.js";
-import conectaNaDatabase from "./src/config/dbConnectMongo.js";
-import prisma from "./src/config/dbConnectPostgres.js";
+import app from "./app.js";
+import conectaNaDatabase from "./config/dbConnectMongo.js";
+import prisma from "./config/dbConnectPostgres.js";
 
 const porta = process.env.PORT || 3000;
 const dbType = (process.env.DB_TYPE || "mongo").toLowerCase();
@@ -25,7 +25,7 @@ async function inicializarServidor(){
         app.listen(porta, () => {
         console.log(`Servidor em execução na porta ${porta} utilizando [${dbType.toUpperCase()}]...`);
         });
-        
+
 
     } catch (erro) {
       console.error("Falha ao inicializar o servidor ou banco de dados:", erro);

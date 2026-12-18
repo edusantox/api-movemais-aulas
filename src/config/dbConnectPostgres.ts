@@ -20,7 +20,7 @@ const basePrisma = new PrismaClient ({adapter});
 
 const prisma = basePrisma.$extends({
     query:{
-        livro:{
+        exercicio:{
            async $allOperations({args, query}) {
             const userId = rlsStorage.getStore();
 

@@ -7,7 +7,7 @@ datasource db {
   provider = "postgresql"
 }
 
-model Livro {
+model LegacyLivro {
   id            String @id @default(uuid())
   title         String
   author        String
@@ -19,6 +19,20 @@ model Livro {
 
   userId        String @default(dbgenerated("NULLIF(current_setting('app.current_user_id', true),'')"))
   user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("Livro")
+  @@ignore
+}
+
+model Exercicio {
+  id                String @id @default(uuid())
+  nome              String
+  grupoMuscular     String
+  descricao         String
+  nivelDificuldade  String
+
+  userId            String @default(dbgenerated("NULLIF(current_setting('app.current_user_id', true),'')"))
+  user              User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
@@ -27,7 +41,8 @@ model User {
   email         String @unique
   password      String
   createAt      DateTime @default(now())
-  livros        Livro[]
+  livros        LegacyLivro[] @ignore
+  exercicios    Exercicio[]
 
   @@map("users")
 }
