@@ -7,23 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-model LegacyLivro {
-  id            String @id @default(uuid())
-  title         String
-  author        String
-  ano_pub       Int
-  publisher     String
-  pages         Int
-  genre         String
-  cover         String @default("https://placehold.co/300x450?text=No+Cover")
-
-  userId        String @default(dbgenerated("NULLIF(current_setting('app.current_user_id', true),'')"))
-  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("Livro")
-  @@ignore
-}
-
 model Exercicio {
   id                String @id @default(uuid())
   nome              String
@@ -41,7 +24,6 @@ model User {
   email         String @unique
   password      String
   createAt      DateTime @default(now())
-  livros        LegacyLivro[] @ignore
   exercicios    Exercicio[]
 
   @@map("users")

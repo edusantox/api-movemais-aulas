@@ -12,9 +12,13 @@ export const rlsStorage = new AsyncLocalStorage<string>();
 
 const connectionString = process.env.POSTGRES_URL;
 
+if (!connectionString || !URL.canParse(connectionString) || new URL(connectionString).searchParams.get("schema") !== "movemais") {
+    throw new Error("Use a POSTGRES_URL do MoveMais com o parâmetro schema=movemais.");
+}
+
 const pool = new pg.Pool ({ connectionString });
 
-const adapter = new PrismaPg(pool);
+const adapter = new PrismaPg(pool, { schema: "movemais" });
 
 const basePrisma = new PrismaClient ({adapter});
 

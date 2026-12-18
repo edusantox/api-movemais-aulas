@@ -10,7 +10,7 @@ async function conectaNaDatabase(): Promise<typeof mongoose.connection>{
         );
     }
 
-    await mongoose.connect(dbURI);
+    await mongoose.connect(dbURI, { dbName: "movemais" });
 
     return mongoose.connection;
 }
