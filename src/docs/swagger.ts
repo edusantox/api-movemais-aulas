@@ -4,7 +4,7 @@ export const swaggerDocument = {
     title: "MoveMais — API de Gerenciamento de Exercícios",
     version: "1.0.0",
     description:
-      "Documentação completa da API REST para cadastro, consulta, filtragem, atualização e remoção de exercícios.",
+      "Documentação da API REST para cadastro de usuários, login e gerenciamento de exercícios.",
   },
   servers: [
     {
@@ -14,11 +14,124 @@ export const swaggerDocument = {
   ],
   tags: [
     {
+      name: "Autenticação",
+      description: "Cadastro de usuários e emissão do token JWT.",
+    },
+    {
       name: "Exercícios",
       description: "Operações relacionadas ao catálogo de exercícios",
     },
   ],
   paths: {
+    "/register": {
+      post: {
+        tags: ["Autenticação"],
+        summary: "Cadastrar um usuário",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/CadastroRequest",
+              },
+            },
+          },
+        },
+        responses: {
+          "201": {
+            description: "Usuário cadastrado com sucesso.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["message", "user"],
+                  properties: {
+                    message: { type: "string", example: "Usuário cadastrado com sucesso." },
+                    user: {
+                      allOf: [
+                        { $ref: "#/components/schemas/Usuario" },
+                        {
+                          type: "object",
+                          required: ["createdAt"],
+                          properties: {
+                            createdAt: { type: "string", format: "date-time" },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          },
+          "400": {
+            description: "Campo obrigatório ausente, senha com menos de seis caracteres ou usuário já cadastrado.",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/MensagemAutenticacao" },
+              },
+            },
+          },
+          "500": {
+            $ref: "#/components/responses/ErroInternoAutenticacao",
+          },
+        },
+      },
+    },
+    "/login": {
+      post: {
+        tags: ["Autenticação"],
+        summary: "Entrar e receber o token JWT",
+        description: "Copie o campo `token` e cole apenas o valor em Authorize para testar as rotas protegidas. O token expira em 15 segundos.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/LoginRequest",
+              },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Login realizado com sucesso.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["message", "token", "user"],
+                  properties: {
+                    message: { type: "string", example: "Login realizado com sucesso." },
+                    token: { type: "string", description: "Token JWT válido por 15 segundos." },
+                    user: { $ref: "#/components/schemas/Usuario" },
+                  },
+                },
+              },
+            },
+          },
+          "400": {
+            description: "Email ou senha ausente.",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/MensagemAutenticacao" },
+              },
+            },
+          },
+          "401": {
+            description: "Email ou senha inválidos.",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/MensagemAutenticacao" },
+              },
+            },
+          },
+          "500": {
+            $ref: "#/components/responses/ErroInternoAutenticacao",
+          },
+        },
+      },
+    },
     "/exercicios": {
       get: {
         tags: ["Exercícios"],
@@ -64,6 +177,7 @@ export const swaggerDocument = {
       },
       post: {
         tags: ["Exercícios"],
+        security: [{ bearerAuth: [] }],
         summary: "Cadastrar um novo exercício",
         description: "Valida os dados enviados e cadastra um novo exercício no banco de dados.",
         requestBody: {
@@ -129,6 +243,9 @@ export const swaggerDocument = {
                 },
               },
             },
+          },
+          "401": {
+            $ref: "#/components/responses/TokenInvalido",
           },
           "500": {
             description: "Erro interno no servidor ao cadastrar o exercício.",
@@ -291,6 +408,7 @@ export const swaggerDocument = {
       },
       put: {
         tags: ["Exercícios"],
+        security: [{ bearerAuth: [] }],
         summary: "Atualizar completamente um exercício",
         description:
           "Substitui todos os dados de um exercício existente pelo ID. Exige todos os campos obrigatórios definidos no schema de criação.",
@@ -363,6 +481,9 @@ export const swaggerDocument = {
               },
             },
           },
+          "401": {
+            $ref: "#/components/responses/TokenInvalido",
+          },
           "404": {
             description: "Exercício não encontrado para o ID informado.",
             content: {
@@ -393,6 +514,7 @@ export const swaggerDocument = {
       },
       patch: {
         tags: ["Exercícios"],
+        security: [{ bearerAuth: [] }],
         summary: "Atualizar parcialmente um exercício",
         description:
           "Atualiza apenas os campos informados no corpo da requisição de um exercício existente.",
@@ -462,6 +584,9 @@ export const swaggerDocument = {
               },
             },
           },
+          "401": {
+            $ref: "#/components/responses/TokenInvalido",
+          },
           "404": {
             description: "Exercício não encontrado para o ID informado.",
             content: {
@@ -492,6 +617,7 @@ export const swaggerDocument = {
       },
       delete: {
         tags: ["Exercícios"],
+        security: [{ bearerAuth: [] }],
         summary: "Remover um exercício",
         description: "Remove permanentemente um exercício do banco de dados a partir do seu ID.",
         parameters: [
@@ -517,6 +643,9 @@ export const swaggerDocument = {
                 },
               },
             },
+          },
+          "401": {
+            $ref: "#/components/responses/TokenInvalido",
           },
           "404": {
             description: "Exercício não encontrado para o ID informado.",
@@ -549,6 +678,32 @@ export const swaggerDocument = {
     },
   },
   components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+      },
+    },
+    responses: {
+      TokenInvalido: {
+        description: "Token de autenticação ausente, inválido ou expirado.",
+        content: {
+          "application/json": {
+            schema: { $ref: "#/components/schemas/MensagemAutenticacao" },
+            example: { message: "Token inválido ou expirado." },
+          },
+        },
+      },
+      ErroInternoAutenticacao: {
+        description: "Erro interno ao processar a autenticação.",
+        content: {
+          "application/json": {
+            schema: { $ref: "#/components/schemas/MensagemAutenticacao" },
+          },
+        },
+      },
+    },
     parameters: {
       ExercicioIdParam: {
         name: "id",
@@ -562,6 +717,39 @@ export const swaggerDocument = {
       },
     },
     schemas: {
+      CadastroRequest: {
+        type: "object",
+        required: ["name", "email", "password"],
+        properties: {
+          name: { type: "string", example: "Ana Souza" },
+          email: { type: "string", format: "email", example: "ana@example.com" },
+          password: { type: "string", format: "password", minLength: 6, example: "SenhaExemplo123" },
+        },
+      },
+      LoginRequest: {
+        type: "object",
+        required: ["email", "password"],
+        properties: {
+          email: { type: "string", format: "email", example: "ana@example.com" },
+          password: { type: "string", format: "password", example: "SenhaExemplo123" },
+        },
+      },
+      Usuario: {
+        type: "object",
+        required: ["id", "name", "email"],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          name: { type: "string", example: "Ana Souza" },
+          email: { type: "string", format: "email", example: "ana@example.com" },
+        },
+      },
+      MensagemAutenticacao: {
+        type: "object",
+        required: ["message"],
+        properties: {
+          message: { type: "string" },
+        },
+      },
       Exercicio: {
         type: "object",
         properties: {

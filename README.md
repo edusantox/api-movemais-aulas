@@ -10,6 +10,12 @@ API REST para cadastro, consulta, filtragem, atualização e remoção de exerc�
 4. Rode `npx prisma migrate deploy` para criar as tabelas no schema `movemais` e `npx prisma generate` para gerar o cliente.
 5. Rode `npm run dev` e abra `http://localhost:3000/docs/`.
 
-As rotas de leitura estão em `/exercicios`, `/exercicios/busca` e `/exercicios/{id}`. Para cadastrar, atualizar ou remover exercícios, faça login em `POST /login` e envie o token no cabeçalho `Authorization: Bearer <token>`.
+## Testar a API no Swagger
+
+1. Crie uma conta com `POST /register`, enviando `name`, `email` e `password`.
+2. Faça login com `POST /login`, enviando `email` e `password`.
+3. Copie o campo `token` da resposta, clique em **Authorize**, cole o valor do token e teste uma operação de escrita em `/exercicios`. O Swagger envia o cabeçalho `Authorization: Bearer <token>` automaticamente. O token expira em 15 segundos. Faça login novamente para obter outro.
+
+As rotas de leitura `GET /exercicios`, `GET /exercicios/busca` e `GET /exercicios/{id}` são públicas.
 
 O build da aula usa `npm run build` para gerar `dist/server.js`. O comando `npm start` aplica as migrações pendentes antes de iniciar o servidor.
